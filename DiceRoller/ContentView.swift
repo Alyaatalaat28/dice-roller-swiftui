@@ -138,5 +138,17 @@ struct ContentView: View {
             .padding(.vertical, 4)
         }
         .listStyle(.plain)
+        HStack {
+            Text("History").font(.headline)
+            Spacer()
+            if !history.isEmpty {
+                Button("Clear") {
+                    history.removeAll()
+                }
+                .foregroundColor(.red)
+                .font(.subheadline)
+            }
+        }
     }
+    
 }
