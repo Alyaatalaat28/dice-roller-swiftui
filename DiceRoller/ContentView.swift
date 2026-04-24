@@ -37,4 +37,28 @@ struct ContentView: View {
         }
         .padding(.horizontal, 60)
     }
+    @State private var isRolling = false
+    @State private var rotationAngle: Double = 0
+    @State private var history: [RollResult] = []
+
+    var total: Int {
+        currentValues.reduce(0, +)
+    }
+
+    func roll() {
+        isRolling = true
+
+        // 1. Animate a 360° spin
+        withAnimation(.easeInOut(duration: 0.4)) {
+            rotationAngle += 360
+        }
+
+        // 2. After 0.3s, assign real random values
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            currentValues = (0..<diceCount).map { _ in Int.random(in: 1...6) }
+            let result = RollResult(values: currentValues, date: Date())
+            history.insert(result, at: 0)  // newest first
+            isRolling = false
+        }
+    }
 }
