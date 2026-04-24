@@ -4,13 +4,23 @@
 //
 //  Created by Alyaa on 4/24/26.
 //
-
 import SwiftUI
+
 struct ContentView: View {
+
+    // ── All @State vars at the top ──
     @State private var diceCount = 2
     @State private var currentValues: [Int] = [1, 1]
+    @State private var isRolling = false
+    @State private var rotationAngle: Double = 0
+    @State private var history: [RollResult] = []
 
-    // Maps a dice value (1-6) to its SF Symbol name
+    // ── Computed property ──
+    var total: Int {
+        currentValues.reduce(0, +)
+    }
+
+    // ── Helper function ──
     func diceIcon(_ value: Int) -> String {
         switch value {
         case 1: return "die.face.1.fill"
@@ -22,43 +32,90 @@ struct ContentView: View {
         }
     }
 
-    var body: some View {
-        LazyVGrid(
-            columns: Array(repeating: GridItem(.flexible()), count: 2),
-            spacing: 16
-        ) {
-            ForEach(0..<diceCount, id: \.self) { index in
-                Image(systemName: diceIcon(currentValues[index]))
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 80, height: 80)
-                    .foregroundColor(.indigo)
-            }
-        }
-        .padding(.horizontal, 60)
-    }
-    @State private var isRolling = false
-    @State private var rotationAngle: Double = 0
-    @State private var history: [RollResult] = []
-
-    var total: Int {
-        currentValues.reduce(0, +)
-    }
-
+    // ── Roll logic function ──
     func roll() {
         isRolling = true
 
-        // 1. Animate a 360° spin
         withAnimation(.easeInOut(duration: 0.4)) {
             rotationAngle += 360
         }
 
-        // 2. After 0.3s, assign real random values
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
             currentValues = (0..<diceCount).map { _ in Int.random(in: 1...6) }
             let result = RollResult(values: currentValues, date: Date())
-            history.insert(result, at: 0)  // newest first
+            history.insert(result, at: 0)
             isRolling = false
+        }
+    }
+
+    // ── body: ONE root view containing everything ──
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 24) {
+
+                // Dice grid
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.flexible()), count: 2),
+                    spacing: 16
+                ) {
+                    ForEach(0..<diceCount, id: \.self) { index in
+                        Image(systemName: diceIcon(currentValues[index]))
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: 80, height: 80)
+                            .foregroundColor(.indigo)
+                            .rotationEffect(.degrees(rotationAngle)) // ← spin animation
+                    }
+                }
+                .padding(.horizontal, 60)
+
+                // Total label
+                VStack(spacing: 4) {
+                    Text("Total")
+                        .font(.subheadline)
+                        .foregroundColor(.gray)
+                    Text("\(total)")
+                        .font(.system(size: 48, weight: .bold))
+                        .foregroundColor(.indigo)
+                }
+
+                // Stepper — HStack is a VIEW:
+                HStack(spacing: 16) {
+                    Text("Dice: \(diceCount)")
+                        .font(.subheadline)
+                        .foregroundColor(.gray)
+
+                    Stepper("", value: $diceCount, in: 1...4)
+                        .onChange(of: diceCount) { _, newValue in
+                            if newValue > currentValues.count {
+                                let extra = newValue - currentValues.count
+                                currentValues += Array(repeating: 1, count: extra)
+                            } else {
+                                currentValues = Array(currentValues.prefix(newValue))
+                            }
+                        }
+                        .labelsHidden()
+                }
+
+                // Roll button
+                Button {
+                    roll()
+                } label: {
+                    Text(isRolling ? "Rolling..." : "Roll Dice 🎲")
+                        .font(.title3)
+                        .fontWeight(.semibold)
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(isRolling ? Color.gray : Color.indigo)
+                        .cornerRadius(16)
+                }
+                .disabled(isRolling)
+                .padding(.horizontal)
+
+            }
+            .padding(.vertical, 32)
+            .navigationTitle("Dice Roller")
         }
     }
 }
