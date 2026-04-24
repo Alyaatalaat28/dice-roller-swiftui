@@ -117,5 +117,26 @@ struct ContentView: View {
             .padding(.vertical, 32)
             .navigationTitle("Dice Roller")
         }
+        List(history) { result in
+            HStack {
+                HStack(spacing: 6) {
+                    ForEach(result.values, id: \.self) { value in
+                        Image(systemName: diceIcon(value))
+                            .foregroundColor(.indigo)
+                    }
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("Total: \(result.total)")
+                        .font(.subheadline)
+                        .fontWeight(.semibold)
+                    Text(result.formattedDate)
+                        .font(.caption)
+                        .foregroundColor(.gray)
+                }
+            }
+            .padding(.vertical, 4)
+        }
+        .listStyle(.plain)
     }
 }
