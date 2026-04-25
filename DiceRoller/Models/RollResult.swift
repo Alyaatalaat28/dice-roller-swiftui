@@ -10,15 +10,14 @@ struct RollResult: Identifiable {
     let id = UUID()
     let values: [Int]
     let date: Date
-    
+
     var total: Int {
         values.reduce(0, +)
     }
-    
+
     var formattedDate: String {
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
+        let f = DateFormatter()
+        f.timeStyle = .medium
+        return f.string(from: date)
     }
 }
-
