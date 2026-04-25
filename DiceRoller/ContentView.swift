@@ -28,7 +28,7 @@ struct ContentView: View {
     }
 
     func updateDiceCount(_ newCount: Int) {
-        // Fix: always rebuild array from scratch based on new count
+        //  always rebuild array from scratch based on new count
         if newCount > currentValues.count {
             let extra = newCount - currentValues.count
             currentValues += Array(repeating: 1, count: extra)
